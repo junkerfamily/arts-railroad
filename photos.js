@@ -3,7 +3,7 @@
     Delete a line to drop a photo; move lines to change the order.  */
 window.ART = {
   title: "Art’s Railroad",
-  dedication: "A birthday present when he was 12. Still running at 83.",
+  dedication: "A birthday present when he was 12. Still running at 84.",
 
   // What the townsfolk say when a train goes by. They take turns through their lines.
   // Add, change or delete any line. Delete everything between talk: [ and ], to make them all hush.
@@ -39,7 +39,7 @@ window.ART = {
     { chapter: "The trains", file: "IMG_3061", caption: "Head-on: red marker lamps, brass trim and the Lionel “L” on the nose." },
     { chapter: "The trains", file: "IMG_3063", caption: "Lionel Lines 1693, the observation car, bringing up the rear." },
     { chapter: "The trains", file: "IMG_3064", caption: "Her sister coach, 1692. The scratches were earned." },
-    { chapter: "The trains", file: "IMG_3065", caption: "American Flyer 372, Union Pacific. “Built by Gilbert,” 1955 to 1957, right around Art’s twelfth birthday." },
+    { chapter: "The trains", file: "IMG_3065", caption: "American Flyer 372, Union Pacific. “Built by Gilbert,” 1955 to 1957, when Art was in his early teens." },
     { chapter: "The trains", file: "IMG_3067", caption: "Searchlight car 934." },
     { chapter: "The trains", file: "IMG_3068", caption: "Work caboose 945, toolbox and all." },
     { chapter: "The trains", file: "IMG_3069", caption: "Car 936 and its big yellow reel of cable, made by the A. C. Gilbert Co., New Haven." },

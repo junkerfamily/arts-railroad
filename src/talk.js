@@ -2,13 +2,14 @@
 import { THREE, TEX, M, box, cyl, ball, cone, bar, mesh } from './kit.js';
 import * as S from './sound.js';
 // spot: which model speaks; r: how close an engine must be (inches); up: balloon height
+// near: measure from this place on the table instead (for St. Mary’s neighbours, who can only get a word in once the priest is done)
 const WHO = {
   priest: { spot: 'St. Mary’s', r: 23, up: 3.3, fwd: 6.2, shift: -.9, wait: 22, first: true }, farmer: { spot: 'The farmer on his tractor', r: 23, up: 5, hop: 1 }, cows: { spot: 'The farm yard', r: 17, up: 4 },
   dog: { spot: 'The dog and his doghouse', r: 10, up: 4, side: 4.6, hop: 0 }, boatdog: { spot: 'The pond, with a dog in the rowboat', r: 9, up: 4, hop: 0 }, rooster: { spot: 'The rocking rooster', r: 14, up: 5.5, hop: 1 },
-  fairies: { spot: 'The fairy garden', r: 17.5, up: 6 }, carolers: { spot: 'The carolers', r: 24, up: 9, hop: .4 }, watchman: { spot: 'The grade crossing and watchman’s shanty', r: 9, up: 4.5 }, bridge: { spot: 'The building-brick bridge', r: 7, up: 11 },
+  fairies: { spot: 'The fairy garden', near: [95, 88], r: 26, up: 6 }, carolers: { spot: 'The carolers', r: 24, up: 9, hop: .4 }, watchman: { spot: 'The grade crossing and watchman’s shanty', r: 9, up: 4.5 }, bridge: { spot: 'The building-brick bridge', r: 7, up: 11 },
   wool: { spot: 'The Wool Shop', r: 12, up: 10.5 }, skiers: { spot: 'The cotton ski hill', r: 18, up: 5 }, toystore: { spot: 'The Toy Store', r: 22, up: 11 }, emporium: { spot: 'Cobblestone Toy Emporium', r: 15, up: 9.5 },
   mushroom: { spot: 'The red mushroom', r: 9, up: 7.6, hop: .6 }, picnic: { spot: 'The picnic, table set with watermelon', r: 9, up: 4.5 },
-  bluehouse: { spot: 'The blue house, wreaths in every window', r: 13, up: 9.5, night: true }, transformer: { spot: 'The American Flyer transformer', up: 6, fast: true, wait: 30 },
+  bluehouse: { spot: 'The blue house, wreaths in every window', near: [85, 88], r: 30, up: 9.5, night: true }, transformer: { spot: 'The American Flyer transformer', up: 6, fast: true, wait: 30 },
 };
 const HOLD = 6.5, GAP = 3.5; let people = [], active = [], quiet = 2, flatOut = 0, layer, priest;
 export function setupTalk(spots) {
@@ -33,9 +34,9 @@ export function talk(dt, t, engines, cam, night, flat, watching, onPriest) {
   quiet -= dt; flatOut = flat ? flatOut + dt : 0; const v = new THREE.Vector3(), up = new THREE.Vector3();
   const spot = p => { v.set(p.side || 0, p.up, p.fwd || 0); return p.g.localToWorld(v); };
   const onScreen = p => { const q = spot(p).clone().project(cam); return q.z < 1 && Math.abs(q.x) < (p.fast ? 1.12 : .8) && q.y > -.55 && q.y < .85 && cam.position.distanceTo(v) > 7; };
-  for (const p of people) {
+  for (const p of [...people].sort((a, b) => a.i - b.i)) {   // whoever has said least goes first
     p.cool -= dt; if (p.cool > 0 || (quiet > 0 && !p.first) || active.some(a => a.p === p) || (p.night && night < .5)) continue;
-    if (p.fast ? flatOut < 3 : !engines.some(e => e.getWorldPosition(up).distanceTo(p.g.getWorldPosition(v)) < p.r)) continue;
+    if (p.fast ? flatOut < 3 : !engines.some(e => e.getWorldPosition(up).distanceTo(p.near ? p.g.parent.localToWorld(v.set(p.near[0], 1, p.near[1])) : p.g.getWorldPosition(v)) < p.r)) continue;
     if (p.first ? !(watching || onScreen(p)) : !onScreen(p)) continue;
     say(p); if (p.first) { while (active.length > 1) drop(active[0]); S.bell(); if (watching) onPriest(); }
   }
@@ -49,5 +50,5 @@ export function talk(dt, t, engines, cam, night, flat, watching, onPriest) {
   if (priest) { const P = priest; P.on = active.some(a => a.p.who === 'priest'); P.t = Math.min(1, Math.max(0, P.t + (P.on ? dt / 1.1 : -dt / .9))); const e = k => k * k * (3 - 2 * k), door = e(Math.min(1, P.t * 2.2)), walk = e(Math.max(0, (P.t - .3) / .7));
     P.L.rotation.y = -door * 1.9; P.R.rotation.y = door * 1.9; P.inside.visible = P.t > 0; P.f.visible = P.t > .25; P.f.position.z = 2.2 + walk * 4; P.f.position.y = walk > 0 && walk < 1 ? Math.abs(Math.sin(t * 11)) * .12 : 0; P.arm.rotation.z = P.on ? Math.sin(t * 8) * .45 : -.9; }
 }
-function say(p) { const el = document.createElement('div'); el.className = 'balloon'; const s = document.createElement('span'); s.textContent = p.lines[p.i++ % p.lines.length]; el.append(s); el.style.visibility = 'hidden'; layer.append(el); active.push({ p, el, left: HOLD }); p.cool = p.wait || 42; quiet = HOLD + GAP - 3; }
+function say(p) { const el = document.createElement('div'); el.className = 'balloon'; const s = document.createElement('span'); s.textContent = p.lines[p.i++ % p.lines.length]; el.append(s); el.style.visibility = 'hidden'; layer.append(el); active.push({ p, el, left: HOLD }); p.cool = p.wait || 110; quiet = HOLD + GAP - 3; }
 function drop(a) { a.el.remove(); a.p.g.position.y = a.p.y0; active = active.filter(x => x !== a); }

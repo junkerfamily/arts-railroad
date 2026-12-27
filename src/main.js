@@ -49,6 +49,7 @@ function layTrack(s, gauge, third) {
 }
 
 /* ---------- trains ---------- */
+let power = true, juice = 1;   // the master switch, and how much current is left as it fades
 class Train {
   constructor(first, cars, start) { this.trail = [{ s: first, a: 0 }]; this.head = start; this.cars = []; this.dist = 0; this.v = 0; this.set = .5; this.dir = 1; this.beat = 0; this.joint = 0; this.setCars(cars); }
   setCars(cars) { this.cars.forEach(c => root.remove(c)); this.cars = cars; let o = 0; cars.forEach(c => { c.userData.off = o + c.userData.len / 2; o += c.userData.len + .75; root.add(c); }); this.length = o; }
@@ -59,7 +60,7 @@ class Train {
     for (let i = T.length - 1; i >= 0; i--) if (d >= T[i].a) return T[i].s.at(d - T[i].a);
   }
   step(dt, max, t) {
-    const want = this.set * max * this.dir; this.v += clamp(want - this.v, -dt * 9, dt * 6); if (Math.abs(this.v) < .02 && !want) this.v = 0;
+    const want = power ? this.set * max * this.dir : 0; this.v += clamp(want - this.v, -dt * 9, dt * 6); if (Math.abs(this.v) < .02 && !want) this.v = 0;
     const d = this.v * dt; this.head += d; this.dist += d;
     for (const c of this.cars) {
       const u = c.userData, m = this.head - u.off, f = this.at(m + u.bogie), b = this.at(m - u.bogie);
@@ -122,9 +123,9 @@ function lights() {
 const allLamps = () => [lionel.cars[0], ...diesel, ...steam].map(c => c.userData.lamp).filter(Boolean);
 function applyNight() {
   const n = night, d = 1 - n; sky.intensity = .2 + d * .75; sky.color.set('#8fa6d8').lerp(new THREE.Color('#fff1dc'), d); sun.intensity = .16 + d * 2.35; sun.color.set('#8aa4e0').lerp(new THREE.Color('#ffe2b8'), d); fill.intensity = .15 + d * .35;
-  for (const m of nightMats) m.emissiveIntensity = (m.userData.day || 0) + n * m.userData.glow;
-  for (const l of houseLights) l.intensity = n * l.userData.power; for (const l of allLamps()) l.intensity = (.12 + n * .88) * l.userData.power;
-  for (const c of freight) if (c.userData.beam) c.userData.beam.intensity = (.1 + n * .9) * c.userData.beam.userData.power;
+  for (const m of nightMats) m.emissiveIntensity = ((m.userData.day || 0) + n * m.userData.glow) * juice;
+  for (const l of houseLights) l.intensity = n * l.userData.power * juice; for (const l of allLamps()) l.intensity = (.12 + n * .88) * l.userData.power * juice;
+  for (const c of freight) if (c.userData.beam) c.userData.beam.intensity = (.1 + n * .9) * c.userData.beam.userData.power * juice;
   scene.environmentIntensity = .08 + d * .24; scene.background.set('#06080d').lerp(new THREE.Color('#2a2320'), d);
 }
 
@@ -149,7 +150,7 @@ const PRIEST = t => [V(110.8 + t * .05, 8, 42 - t * .25), V(115.6, 1.2, 21), 44]
 const loader = () => spots.find(g => g.userData.tick); let loadT = 0;
 const STEPS = [[1, 'The log waits on the metal tray.'], [3.3, 'Turning the crank winds up the strings, and they lift the tray.'], [4.9, 'The log rolls off the back and drops.'], [9, 'Still winding the same way, the tray comes back down.'], [10, 'The log waits on the metal tray.']];
 function runLoader(dt) {
-  const demo = view === 'loader'; if (still && !demo) return; const p = loadT % 10; loadT += dt * (!demo ? 1 : p > 3.2 && p < 4.9 ? .3 : p > 8.2 ? 1 : .6); loader().userData.tick(loadT); if (!demo) return;
+  const demo = view === 'loader'; if ((still || !power) && !demo) return; const p = loadT % 10; loadT += dt * (!demo ? 1 : p > 3.2 && p < 4.9 ? .3 : p > 8.2 ? 1 : .6); loader().userData.tick(loadT); if (!demo) return;
   const i = STEPS.findIndex(s => loadT % 10 < s[0]), n = i % 4 + 1; if ($('demo').dataset.n != n) { $('demo').dataset.n = n; $('demo-step').textContent = `Step ${n} of 4`; $('demo-text').textContent = STEPS[i][1]; }
 }
 function setView(v) {
@@ -175,7 +176,7 @@ function show(i, dir = 1) {
   on.classList.add('on'); off.classList.remove('on'); $('chapter').textContent = s.chapter; $('caption').textContent = s.caption; $('count').textContent = `${si + 1} of ${slides.length}`; new Image().src = 'photos/' + slides[(si + 1) % slides.length].file + '.jpg'; arm();
 }
 function arm() { clearTimeout(timer); if (playing && showing) timer = setTimeout(() => show(si + 1), 8000); $('play').textContent = playing ? 'Pause' : 'Play'; }
-function openSlides(i, auto) { showing = true; playing = auto; $('show').hidden = false; document.body.classList.add('inshow'); show(i); $('play').focus({ preventScroll: true }); }
+function openSlides(i, auto) { showing = true; S.setHum(0); playing = auto; $('show').hidden = false; document.body.classList.add('inshow'); show(i); $('play').focus({ preventScroll: true }); }
 function closeSlides() { showing = false; clearTimeout(timer); $('show').hidden = true; document.body.classList.remove('inshow'); clock.getDelta(); }
 
 /* ---------- controls ---------- */
@@ -189,6 +190,7 @@ function ui() {
     $(id + '-dir').onclick = e => { S.click(); t.dir *= -1; e.currentTarget.textContent = t.dir > 0 ? 'Forward' : 'Reverse'; };
     $(id + '-horn').onclick = () => { S.startSound(); S.whistle(id === 'flyer' && !engineIsSteam ? 'diesel' : 'steam'); };
   }
+  $('power').onclick = () => { power = !power; S.startSound(); S.setPower(power); $('power').setAttribute('aria-checked', power); $('power-word').textContent = power ? 'ON' : 'OFF'; document.querySelectorAll('.powered').forEach(u => u.inert = !power); };
   $('switch').onclick = () => { S.click(); toOutside = !toOutside; $('switch').dataset.out = toOutside; $('switch-label').textContent = toOutside ? 'Outside loop' : 'Inside loop'; lantern.forEach(m => m.color.set(toOutside ? '#2fae60' : '#d3202a')); };
   $('engine').onclick = () => { S.click(); chooseEngine(!engineIsSteam); $('engine').textContent = engineIsSteam ? 'Silver steam engine' : 'Union Pacific diesel'; $('flyer-horn').textContent = engineIsSteam ? 'Whistle' : 'Horn'; };
   document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
@@ -209,16 +211,16 @@ const clock = { last: performance.now(), elapsedTime: 0, getDelta() { const n = 
 function frame() {
   requestAnimationFrame(frame); if (showing || document.hidden) return; const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
   lionel.step(dt, 19, t); flyer.step(dt, 26, t);
-  if (night !== nightTo) { night = clamp(night + Math.sign(nightTo - night) * dt * .8, 0, 1); applyNight(); }
+  if (night !== nightTo || juice !== +power) { if (night !== nightTo) night = clamp(night + Math.sign(nightTo - night) * dt * .8, 0, 1); juice = clamp(juice + (power ? dt * 3 : -dt * 1.6), 0, 1); applyNight(); }
   const running = document.body.classList.contains('running');
   for (const [tr, vol, steamy] of [[lionel, view === 'lionel' ? 1 : .45, true], [flyer, view === 'flyer' ? 1 : .6, engineIsSteam]]) {
     if (Math.abs(tr.dist - tr.joint) > 10) { tr.joint = tr.dist; if (running) S.clack(vol * .5); }
     if (Math.abs(tr.dist - tr.beat) > 2.3) { tr.beat = tr.dist; if (steamy && running) S.chuff(vol * .7); const e = tr.cars[0]; if (e.userData.smoke) puff(e, Math.abs(tr.v)); }
   }
-  if (running) S.setHum((lionel.set + flyer.set) / 2);
+  if (running) S.setHum((lionel.set + flyer.set) / 2 * juice);
   for (const p of puffs) if (p.life > 0) { p.life -= dt * .55; const k = 1 - p.life; p.s.position.y += dt * 3.4 * p.v; p.s.position.x += p.dx * dt; p.s.scale.setScalar(1 + k * 4.5); p.s.material.opacity = Math.max(0, p.life) * .42; }
   spots.forEach(g => { if (g.userData.boat && !still) g.userData.boat.rotation.z = Math.sin(t * 1.3) * .05; });
-  runLoader(dt); camera(dt); cam.updateMatrixWorld(); if (running) talk(dt, t, [lionel.cars[0], flyer.cars[0]].filter((e, i) => Math.abs([lionel, flyer][i].v) > .5), cam, night, Math.max(lionel.set, flyer.set) > .94, view === 'watch', () => { cameo = 7; });
+  runLoader(dt); camera(dt); cam.updateMatrixWorld(); if (running) talk(dt, t, [lionel.cars[0], flyer.cars[0]].filter((e, i) => Math.abs([lionel, flyer][i].v) > .5), cam, night, power && Math.max(lionel.set, flyer.set) > .94, view === 'watch', () => { cameo = 7; });
   renderer.render(scene, cam);
 }
 async function start() {

@@ -31,9 +31,10 @@ function makePriest(g) {
   return { inside, L, R, f, arm, t: 0, on: false };
 }
 export function talk(dt, t, engines, cam, night, flat, watching, onPriest) {
+  const bar = document.getElementById('panel').getBoundingClientRect(), floor = bar.height ? bar.top : innerHeight;   // balloons stay above the controls
   quiet -= dt; flatOut = flat ? flatOut + dt : 0; const v = new THREE.Vector3(), up = new THREE.Vector3();
   const spot = p => { v.set(p.side || 0, p.up, p.fwd || 0); return p.g.localToWorld(v); };
-  const onScreen = p => { const q = spot(p).clone().project(cam); return q.z < 1 && Math.abs(q.x) < (p.fast ? 1.12 : .8) && q.y > -.55 && q.y < .85 && cam.position.distanceTo(v) > 7; };
+  const onScreen = p => { const q = spot(p).clone().project(cam); return q.z < 1 && Math.abs(q.x) < (p.fast ? 1.12 : .8) && (1 - q.y) / 2 * innerHeight < floor && q.y > -.8 && q.y < .85 && cam.position.distanceTo(v) > 7; };
   for (const p of [...people].sort((a, b) => a.i - b.i)) {   // whoever has said least goes first
     p.cool -= dt; if (p.cool > 0 || (quiet > 0 && !p.first) || active.some(a => a.p === p) || (p.night && night < .5)) continue;
     if (p.fast ? flatOut < 3 : !engines.some(e => e.getWorldPosition(up).distanceTo(p.near ? p.g.parent.localToWorld(v.set(p.near[0], 1, p.near[1])) : p.g.getWorldPosition(v)) < p.r)) continue;
@@ -43,7 +44,7 @@ export function talk(dt, t, engines, cam, night, flat, watching, onPriest) {
   for (const a of [...active]) {
     a.left -= dt; if (a.left <= 0) { drop(a); continue; }
     const q = spot(a.p).clone().project(cam), vis = q.z < 1 && Math.abs(q.x) < 1.15 && Math.abs(q.y) < 1.15; a.el.style.visibility = vis ? '' : 'hidden';
-    const hw = a.el.offsetWidth / 2 + 10, x = (q.x + 1) / 2 * innerWidth, bx = Math.min(innerWidth - hw, Math.max(hw, x + (a.p.shift || 0) * hw)), y = Math.max(a.el.offsetHeight + 34, (1 - q.y) / 2 * innerHeight);
+    const hw = a.el.offsetWidth / 2 + 10, x = (q.x + 1) / 2 * innerWidth, bx = Math.min(innerWidth - hw, Math.max(hw, x + (a.p.shift || 0) * hw)), y = Math.max(a.el.offsetHeight + 34, Math.min(floor - 6, (1 - q.y) / 2 * innerHeight));
     a.el.style.transform = `translate(${bx}px,${y}px) translate(-50%,-100%)`; a.el.style.setProperty('--tail', Math.min(hw - 34, Math.max(34 - hw, x - bx)) + 'px');
     if (a.p.hop) a.p.g.position.y = a.p.y0 + Math.abs(Math.sin(t * 7)) * .55 * a.p.hop * Math.min(1, a.left);
   }

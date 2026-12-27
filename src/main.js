@@ -147,7 +147,7 @@ const SHOTS = [
 ];
 const PRIEST = t => [V(110.8 + t * .05, 8, 42 - t * .25), V(115.6, 1.2, 21), 44]; let cameo = 0;   // the camera cuts to St. Mary’s when he steps out
 // Art’s log loader, slowed down, with its steps spelled out. Times are seconds into its ten-second cycle.
-const loader = () => spots.find(g => g.userData.tick); let loadT = 0;
+const loader = () => spots.find(g => g.userData.tick); let loadT = 0; let skiHill, skiT = 3;
 const STEPS = [[1, 'The log waits on the metal tray.'], [3.3, 'Turning the crank winds up the strings, and they lift the tray.'], [4.9, 'The log rolls off the back and drops.'], [9, 'Still winding the same way, the tray comes back down.'], [10, 'The log waits on the metal tray.']];
 function runLoader(dt) {
   const demo = view === 'loader'; if ((still || !power) && !demo) return; const p = loadT % 10; loadT += dt * (!demo ? 1 : p > 3.2 && p < 4.9 ? .3 : p > 8.2 ? 1 : .6); loader().userData.tick(loadT); if (!demo) return;
@@ -222,6 +222,7 @@ function frame() {
   if (running) S.setHum((lionel.set + flyer.set) / 2 * juice);
   for (const p of puffs) if (p.life > 0) { p.life -= dt * .55; const k = 1 - p.life; p.s.position.y += dt * 3.4 * p.v; p.s.position.x += p.dx * dt; p.s.scale.setScalar(1 + k * 4.5); p.s.material.opacity = Math.max(0, p.life) * .42; }
   spots.forEach(g => { if (g.userData.boat && !still) g.userData.boat.rotation.z = Math.sin(t * 1.3) * .05; });
+  if (!still && juice) skiHill.userData.ski(skiT += dt * juice);
   runLoader(dt); camera(dt); cam.updateMatrixWorld(); if (running) talk(dt, t, [lionel.cars[0], flyer.cars[0]].filter((e, i) => Math.abs([lionel, flyer][i].v) > .5), cam, night, power && Math.max(lionel.set, flyer.set) > .94, view === 'watch', () => { cameo = 7; });
   renderer.render(scene, cam);
 }
@@ -235,7 +236,7 @@ async function start() {
   puffTex = canvasTex(64, 64, c => { const g = c.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
   room(); lights(); layTrack(shared, .875); layTrack(outer, .875); layTrack(inner, .875); layTrack(ring, 1.25, true); layTrack(spur, .875);
   for (const z of [38, 61]) { box(root, 5, .28, 9, M('#1b1a1a', { roughness: .4 }), 12, .14, z); box(root, 2, 1.4, 2.6, M('#1b1a1a', { roughness: .3 }), 15.4, .7, z); const m = glowMat('#2fae60', 1.6, .8).clone(); m.emissive.set('#111'); lantern.push(m); ball(root, .5, m, 15.4, 1.7, z); }
-  buildTown(root); root.updateMatrixWorld(true); setupTalk(spots);
+  buildTown(root); root.updateMatrixWorld(true); setupTalk(spots); skiHill = spots.find(g => g.userData.ski);
   lionel = new Train(ring, [T.lionel1689(), T.lionelTender(), T.lionelCoach(), T.lionelCoach(), T.lionelCoach(true)], 10);
   diesel = [T.flyer372()]; steam = [T.silverSteam(), T.silverTender()]; freight = [T.searchlight934(), T.gondola(), T.boxcar(), T.gulf925(), T.reel936(), T.work945(), T.caboose()];
   flyer = new Train(outer, [...diesel, ...freight], 150); chooseEngine(false);

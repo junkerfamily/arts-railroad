@@ -3,7 +3,7 @@
     Delete a line to drop a photo; move lines to change the order.  */
 window.ART = {
   title: "Art’s Railroad",
-  dedication: "A birthday present when he was 12. Still running at 84.",
+  dedication: "Received as a childhood gift, and still running at 84.",
 
   // What the townsfolk say when a train goes by. They take turns through their lines.
   // Add, change or delete any line. Delete everything between talk: [ and ], to make them all hush.

@@ -68,8 +68,20 @@ export function buildTown(root) {
 
   // Ski hill made of cotton, with skiers, and the Eiffel Tower
   { const g = at(64, 41, 0, 'IMG_3049', 'The cotton ski hill'), w = M('#f4f6f8', { roughness: 1 });
-    [[0, 0, 6, .28], [-4, 2, 4, .22], [4, -2, 4.6, .36], [2, 4, 4.4, .2], [-2, -4, 4, .2], [6, 3, 3, .2]].forEach(([x, z, r, s]) => ball(g, r, w, x, 0, z, s));
-    for (const [x, z, c, a] of [[-1, 2, '#c3141c', .5], [4, 1, '#5a5a32', -.6]]) { const k = new THREE.Group(); k.position.set(x, 1.5, z); k.rotation.y = a; g.add(k); cyl(k, .28, .36, .9, c, 0, .75, 0, 10); ball(k, .27, '#e9c3a0', 0, 1.4, 0); cone(k, .26, .5, c, 0, 1.75, 0, 10); for (const s of [-.2, .2]) { box(k, 2, .06, .16, '#b3202a', .2, .1, s); bar(k, [.2, .9, s * 2], [.7, .1, s * 2.6], .03, '#333'); } } }
+    const drifts = [[0, 0, 6, .28], [-4, 2, 4, .22], [4, -2, 4.6, .36], [2, 4, 4.4, .2], [-2, -4, 4, .2], [6, 3, 3, .2]]; drifts.forEach(([x, z, r, s]) => ball(g, r, w, x, 0, z, s));
+    const snow = (x, z) => Math.max(0, ...drifts.map(([a, b, r, s]) => s * Math.sqrt(Math.max(0, r * r - (x - a) ** 2 - (z - b) ** 2))));   // how deep the cotton is here
+    const skiers = ['#c3141c', '#5a5a32'].map(c => { const k = new THREE.Group(); k.rotation.order = 'YZX'; g.add(k); cyl(k, .28, .36, .9, c, 0, .75, 0, 10); ball(k, .27, '#e9c3a0', 0, 1.4, 0); cone(k, .26, .5, c, 0, 1.75, 0, 10);
+      k.userData.poles = [-.2, .2].map(s => { box(k, 2, .06, .16, '#b3202a', .2, .1, s); const p = new THREE.Group(); p.position.set(.2, .9, s * 2); k.add(p); bar(p, [0, 0, 0], [.5, -.8, s * .6], .03, '#333'); return p; }); return k; });
+    // They weave round the hill on opposite sides. Once a lap Santa falls over, the way he is lying in the real photo, then gets up and goes on.
+    const LAP = 15, DOWN = 2.6, ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    const trail = a => { const k = 1 + .13 * Math.sin(a * 6); return [.3 + Math.cos(a) * 3.9 * k, .5 + Math.sin(a) * 2.7 * k]; };
+    g.userData.ski = t => skiers.forEach((k, i) => {
+      const p = t % LAP, go = LAP - DOWN, slip = i ? 0 : ease((p - go) / .35) * (1 - ease((p - LAP + .7) / .7));                       // slip: 0 upright, 1 flat on his side
+      const a = 2.2 + (i ? t / LAP + .5 : Math.floor(t / LAP) + Math.min(p, go) / go) * Math.PI * 2;
+      const [x, z] = trail(a), [x2, z2] = trail(a + .02), h = Math.atan2(z2 - z, x2 - x), c = Math.cos(h) * .9, s = Math.sin(h) * .9, front = snow(x + c, z + s), back = snow(x - c, z - s);
+      k.position.set(x, Math.max(snow(x, z), (front + back) / 2) + slip * .3, z); k.rotation.set(-Math.cos(a * 6) * .16 * (1 - slip) + slip * 1.45, -h, Math.atan2(front - back, 1.8));
+      k.userData.poles.forEach((q, j) => q.rotation.z = Math.sin(t * 5 + j * Math.PI) * .45 * (1 - slip)); });
+    g.userData.ski(3); }
   { const g = at(56, 32, 0, 'IMG_3063', 'The Eiffel Tower'), m = M('#7c7f80', { metalness: .3 }); for (const x of [-1, 1]) for (const z of [-1, 1]) { bar(g, [x * 1.1, 0, z * 1.1], [x * .5, 2.4, z * .5], .16, m); bar(g, [x * .5, 2.4, z * .5], [x * .1, 6.6, z * .1], .09, m); } box(g, 1.9, .2, 1.9, m, 0, 1.5, 0); box(g, 1.2, .2, 1.2, m, 0, 2.6, 0); box(g, .5, .16, .5, m, 0, 5, 0); for (let i = 0; i < 8; i++) box(g, 1.1 - i * .1, .06, 1.1 - i * .1, m, 0, 2.9 + i * .42, 0); bar(g, [0, 6.5, 0], [0, 7.6, 0], .05, m); }
 
   // Farm yard, red shed, tractor

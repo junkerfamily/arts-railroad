@@ -1,0 +1,5 @@
+photos-original/
+node_modules/
+.claude/
+.DS_Store
+__pycache__/

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Art’s Railroad</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23175048'/><text x='16' y='24' font-family='Georgia' font-weight='700' font-size='22' text-anchor='middle' fill='%23e3d3a0'>A</text></svg>">
+<style>
+:root{--bake:#17181a;--bake2:#26282b;--cream:#eadcae;--teal:#175048;--red:#d0281e;--dim:#a9a596;--slab:Rockwell,"Rockwell Nova","Roboto Slab","Bookman Old Style",Georgia,serif;--sans:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#14110f;color:var(--cream);font:17px/1.4 var(--sans)}
+button{font:600 17px/1.1 var(--sans);color:var(--cream);background:var(--bake2);border:1px solid #45474b;border-radius:8px;min-height:46px;padding:0 16px;cursor:pointer;white-space:nowrap}
+button:hover{background:#34373b}button[aria-pressed=true]{background:var(--teal);border-color:#3f8a80}
+:focus-visible{outline:3px solid #f2c75c;outline-offset:2px}
+#stage canvas{position:fixed;inset:0;display:block;touch-action:none;cursor:grab}
+/* opening */
+#intro{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;padding:clamp(24px,6vw,84px);background:linear-gradient(75deg,rgba(12,16,14,.9) 0%,rgba(12,16,14,.62) 42%,rgba(12,16,14,0) 78%);transition:opacity .8s}
+#intro.gone{opacity:0;pointer-events:none}
+#intro h1{font:700 clamp(50px,9vw,128px)/.95 var(--slab);margin:0;letter-spacing:-.01em;text-wrap:balance}
+#intro p{font-size:clamp(19px,2vw,26px);margin:20px 0 34px;max-width:27em;color:#f4ecd4}
+.go{display:flex;flex-wrap:wrap;gap:12px}.go button{min-height:58px;padding:0 24px;font-size:20px;background:rgba(23,24,26,.85)}
+.go .main{background:var(--red);border-color:var(--red);color:#fff}.go .main:hover{background:#e23a2f}
+body:not(.ready) .go button{visibility:hidden}
+/* control panel, after the black transformers */
+#panel{position:fixed;z-index:3;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;gap:0;background:linear-gradient(#2a2c2f,var(--bake) 40%);border:1px solid #3c3e42;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.55);max-width:calc(100vw - 24px)}
+.running #panel{display:flex}.clean #panel,.inshow #panel{display:none}
+.unit{padding:14px 18px;border-right:1px solid #3a3c40;display:flex;flex-direction:column;gap:10px}.unit:last-child{border:0}
+.unit h2{font:700 19px/1 var(--slab);margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.row{display:flex;gap:8px}.row button{flex:1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-width:230px;height:46px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--cream) var(--v,50%),#0a0a0b var(--v,50%))}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:#0a0a0b}input[type=range]::-moz-range-progress{height:12px;border-radius:6px;background:var(--cream)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:46px;margin-top:-17px;border-radius:9px;border:0;background:linear-gradient(90deg,#a81b13,#ef4a3d 45%,#a81b13);box-shadow:0 3px 8px #000}
+input[type=range]::-moz-range-thumb{width:26px;height:46px;border-radius:9px;border:0;background:var(--red)}
+#switch{display:flex;align-items:center;justify-content:center;gap:9px}#switch::before{content:"";width:15px;height:15px;border-radius:50%;background:#ef4035;box-shadow:0 0 10px #ef4035}#switch[data-out=true]::before{background:#37c676;box-shadow:0 0 10px #37c676}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.views button{padding:0 12px}
+#unhide{position:fixed;z-index:3;right:16px;bottom:16px;display:none}.clean.running:not(.inshow) #unhide{display:block}
+#tip{position:fixed;z-index:4;transform:translate(-50%,-150%);pointer-events:none;background:var(--bake);padding:7px 13px;border-radius:7px;max-width:260px;text-align:center}
+/* speech balloons */
+#balloons{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}.inshow #balloons{display:none}
+.balloon{position:absolute;left:0;top:0;width:max-content;max-width:min(340px,80vw)}
+.balloon span{display:block;position:relative;margin-bottom:20px;background:#fffdf4;color:#1b1a17;border:3px solid #1b1a17;border-radius:24px;padding:12px 20px;font:700 21px/1.25 "Chalkboard SE","Comic Neue","Comic Sans MS",var(--sans);text-align:center;text-wrap:balance;animation:pop .28s cubic-bezier(.3,1.5,.6,1)}
+.balloon span::before,.balloon span::after{content:"";position:absolute;left:calc(50% + var(--tail,0px));transform:translateX(-50%);border:solid transparent;border-bottom:0}
+.balloon span::before{top:100%;border-width:20px 12px 0;border-top-color:#1b1a17}.balloon span::after{top:calc(100% - 4px);border-width:16px 9px 0;border-top-color:#fffdf4}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+/* slideshow */
+#show{position:fixed;inset:0;z-index:10;background:#0c0b0a;overflow:hidden;display:grid;grid-template-rows:1fr auto}
+#frame{position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.3s;overflow:hidden}.slide.on{opacity:1}
+.bg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(38px) brightness(.36)}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+@keyframes drift0{from{transform:scale(1)}to{transform:scale(1.07)}}@keyframes drift1{from{transform:scale(1.07)}to{transform:scale(1)}}
+#cap{position:relative;display:flex;align-items:center;gap:28px;padding:18px clamp(18px,4vw,52px) max(18px,env(safe-area-inset-bottom));background:var(--bake)}
+#words{flex:1;min-width:0}#chapter{font:700 19px/1.2 var(--slab);color:#79bdb2}#caption{font-size:clamp(20px,2.1vw,29px);line-height:1.3;margin:4px 0 0;min-height:2.6em;display:flex;align-items:center;text-wrap:pretty}
+#count{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.balloon span{animation:none}.slide,#intro{transition:none}}
+@media(max-width:1180px){#panel{flex-wrap:wrap;justify-content:center;max-height:52vh;overflow:auto}.unit{flex:1 1 270px;padding:10px 14px;gap:7px}}
+@media(max-width:700px){#panel{left:8px;right:8px;transform:none;max-width:none;max-height:44vh;display:none;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;justify-content:flex-start}.unit{flex:0 0 88%;scroll-snap-align:center}button{padding:0 10px;font-size:16px}#cap{flex-wrap:wrap;gap:12px}#words{flex-basis:100%}#intro{background:linear-gradient(0deg,rgba(12,16,14,.94) 30%,rgba(12,16,14,.1) 90%)}}
+@media(max-height:620px) and (min-width:701px){.unit{padding:9px 14px;gap:6px}button{min-height:40px}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div id="balloons" role="status"></div>
+
+<section id="intro">
+  <div>
+    <h1 id="title">Art’s Railroad</h1>
+    <p id="dedication"></p>
+    <div class="go">
+      <button class="main" id="run">Run the trains</button>
+      <button id="drive">Take the controls</button>
+      <button id="intro-show">See the photos</button>
+    </div>
+    <p id="nogl" hidden>This browser can’t draw the 3D trains, but the photos still work.</p>
+  </div>
+</section>
+
+<section id="panel" aria-label="Train controls">
+  <div class="unit">
+    <h2><label for="lionel-speed">Lionel</label></h2>
+    <input type="range" id="lionel-speed" min="0" max="100" value="50">
+    <div class="row"><button id="lionel-horn">Whistle</button><button id="lionel-dir">Forward</button></div>
+  </div>
+  <div class="unit">
+    <h2><label for="flyer-speed">American Flyer</label></h2>
+    <input type="range" id="flyer-speed" min="0" max="100" value="50">
+    <div class="row"><button id="flyer-horn">Horn</button><button id="flyer-dir">Forward</button></div>
+  </div>
+  <div class="unit">
+    <h2>Engine and switch</h2>
+    <button id="engine">Union Pacific diesel</button>
+    <button id="switch" data-out="true"><span id="switch-label">Outside loop</span></button>
+  </div>
+  <div class="unit">
+    <div class="views">
+      <button data-view="watch">Sit back</button><button data-view="table">Table</button><button data-view="above">Above</button>
+      <button data-view="lionel">Ride Lionel</button><button data-view="flyer">Ride Flyer</button><button id="night" aria-pressed="false">Evening</button>
+      <button id="slides">Photos</button><button id="sound" aria-pressed="true">Sound</button><button id="hide">Hide</button>
+    </div>
+  </div>
+</section>
+<button id="unhide">Show controls</button>
+<div id="tip" hidden></div>
+
+<section id="show" hidden aria-label="Photo slideshow">
+  <div id="frame"><div class="slide" id="slideA"><div class="bg"></div><img alt=""></div><div class="slide" id="slideB"><div class="bg"></div><img alt=""></div></div>
+  <div id="cap">
+    <div id="words" aria-live="polite"><div id="chapter"></div><p id="caption"></p></div>
+    <span id="count"></span>
+    <div class="row"><button id="prev">Back</button><button id="play">Pause</button><button id="next">Next</button><button id="close">Trains</button></div>
+  </div>
+</section>
+<script src="photos.js"></script>
+<script src="assets/railroad.js"></script>
+</body>
+</html>

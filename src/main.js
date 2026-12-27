@@ -140,6 +140,7 @@ const SHOTS = [
   t => [V(95 - t * .35, 13, 100 - t * .3), V(94, 0, 76), 46],
   t => [V(107, 13 - t * .1, 68 - t * .5), V(109, 2, 20), 46],
   () => follow.lionel(),
+  t => [V(117 - t * .12, 12, 40 + t * .35), V(104, .2, 45.4), innerWidth < innerHeight ? 66 : 40],   // Art’s log loader
   t => [V(40 + t * 1.2, 10, 14 - t * .1), V(50 + t * .8, 3, 28), 50],
   () => follow.side(flyer, 3, 13, 5),
 ];
@@ -208,7 +209,7 @@ function frame() {
   }
   if (running) S.setHum((lionel.set + flyer.set) / 2);
   for (const p of puffs) if (p.life > 0) { p.life -= dt * .55; const k = 1 - p.life; p.s.position.y += dt * 3.4 * p.v; p.s.position.x += p.dx * dt; p.s.scale.setScalar(1 + k * 4.5); p.s.material.opacity = Math.max(0, p.life) * .42; }
-  spots.forEach(g => { if (g.userData.boat && !still) g.userData.boat.rotation.z = Math.sin(t * 1.3) * .05; });
+  spots.forEach(g => { if (g.userData.tick && !still) g.userData.tick(t); if (g.userData.boat && !still) g.userData.boat.rotation.z = Math.sin(t * 1.3) * .05; });
   camera(dt); cam.updateMatrixWorld(); if (running) talk(dt, t, [lionel.cars[0], flyer.cars[0]].filter((e, i) => Math.abs([lionel, flyer][i].v) > .5), cam, night, Math.max(lionel.set, flyer.set) > .94, view === 'watch', () => { cameo = 7; });
   renderer.render(scene, cam);
 }

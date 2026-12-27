@@ -117,7 +117,7 @@ export function buildTown(root) {
     [['#5cc48a', 0], ['#e88a9c', .45], ['#eec04a', -.4]].forEach(([c, d], i) => { ball(g, .42, c, -2 + d, 6.4 - i * .3, -1.6, 1.2); bar(g, [-2 + d, 6 - i * .3, -1.6], [-1.8, 3, -1.5], .02, '#eee'); }); }
   { const g = at(118, 29, .6, 'IMG_3080', 'The rocking rooster'), s = new THREE.Shape(); s.moveTo(-1.6, 1.2); s.quadraticCurveTo(-1.9, 3.2, -1.3, 3.6); s.quadraticCurveTo(-.7, 3.5, -.6, 2.4); s.quadraticCurveTo(.6, 2, 1.8, 2.6); s.quadraticCurveTo(2, 1.4, 1.2, 1); s.closePath(); mesh(new THREE.ExtrudeGeometry(s, { depth: .3, bevelEnabled: false }), '#f1ece0', 0, 0, 0, g); ball(g, .4, '#c8202a', -1.2, 3.75, .15, .8); cone(g, .15, .4, '#e0a030', -1.95, 3.1, .15).rotation.z = 1.5; box(g, 3.4, .4, .5, '#6ea63c', 0, 1, .15); const k = mesh(new THREE.TorusGeometry(2.4, .12, 6, 20, 1.6), '#e6d3a8', 0, 2.6, .15, g); k.rotation.z = -Math.PI / 2 - .8; }
   { const g = at(91, 27.5, 0, 'IMG_3082', 'The little red and white tower'), gr = '#1f5b3c'; for (const x of [-1, 1]) for (const z of [-1, 1]) bar(g, [x * .9, 0, z * .9], [x * .5, 4, z * .5], .1, gr); for (const y of [1, 2, 3]) box(g, 1.8 - y * .22, .1, 1.8 - y * .22, gr, 0, y, 0); cyl(g, .9, .9, 1.5, '#ece9e4', 0, 4.9, 0, 20); cyl(g, .93, .93, .3, '#c21d22', 0, 4.4, 0, 20); cone(g, 1.1, .8, '#c21d22', 0, 6, 0, 20); }
-  { const g = at(103.6, 45.5, 0, 'IMG_3082', 'The blue-grey crane'), c = '#7f90b0', d = '#4b5468'; for (const x of [-1, 1]) { box(g, .7, 4.4, 5, c, x * 2.4, 2.2, 0); } for (const z of [-2.2, 0, 2.2]) box(g, 4.4, .7, .7, d, 0, .6, z); box(g, 5.6, .6, .6, '#d29a45', 0, 4.6, -1.4); const p = cyl(g, .35, .35, 6, '#dba43c', 0, 4.4, 1.5, 6); p.rotation.z = Math.PI / 2; const a = box(g, .5, .5, 7, c, 0, 5.6, 1); a.rotation.x = -.5; }
+  logLoader(at(103.2, 45.5, Math.PI / 2, 'IMG_3082', 'Art’s log loader'));
 
   // Playground between the loops
   { const g = at(94, 62.5, .5, 'IMG_3047', 'The monkey bars'), k = ['#2f6fb5', '#e2c52d', '#3f9a4f', '#c9303a', '#7cc0dc']; for (const x of [-2, 2]) for (const z of [-.9, .9]) box(g, .3, 3.6, .3, '#1e2024', x, 1.8, z); k.forEach((c, i) => box(g, .5, .14, 2.4, c, -1.8 + i * .9, 3.65, 0)); for (let i = 0; i < 4; i++) box(g, .16, .3, 2.1, k[i], -2, .6 + i * .75, 0); }
@@ -148,4 +148,32 @@ export function buildTown(root) {
   { const g = at(-6, 36, .9, 'IMG_3058', 'The American Flyer transformer'), b = M('#141517', { roughness: .2 }); const s = cyl(g, 3.1, 3.4, 2.8, b, 0, 1.4, .6, 32); s.scale.x = .95; box(g, 6, 3.2, 3.6, b, 0, 1.6, -2); cyl(g, 1.9, 1.9, .5, b, 0, 3, .7, 32); const l = bar(g, [0, 3.4, .4], [0, 3.7, 4], .16, '#777'); bar(g, [0, 3.7, 3.6], [0, 4, 6.6], .36, '#d3261c'); ball(g, .4, glowMat('#2fae60', 1.6, .5), -2, 3.4, -2.6); ball(g, .4, glowMat('#d3202a', .5, .12), 2, 3.4, -2.6); decal(g, 3.6, .9, text('American Flyer', '#d8d4c4', 'italic 700 {h}px "Brush Script MT", "Snell Roundhand", cursive', .7), 0, 3.24, -1.4).rotation.x = -Math.PI / 2; }
   { const g = at(-6, 53, .3, 'IMG_3054', 'The Lionel transformer, type 1031'), b = M('#1a1b1c', { roughness: .4 }); box(g, 4.4, 4.4, 4.4, b, 0, 2.2, 0); decal(g, 1.5, 3.4, (c, w, h) => { c.fillStyle = '#d3c594'; c.fillRect(0, 0, w, h); c.translate(w / 2, h / 2); c.rotate(-Math.PI / 2); c.fillStyle = '#222'; c.textAlign = 'center'; c.font = `700 ${w * .16}px Arial`; c.fillText('TYPE 1031 TRANSFORMER', 0, -w * .15, h * .9); c.fillText('LIONEL CORPORATION', 0, w * .15, h * .9); }, 1.2, 4.43, 0).rotation.x = -Math.PI / 2; bar(g, [-.6, 4.7, .6], [1, 5, -.6], .3, '#0c0c0c'); for (const z of [-1.5, 1.5]) cyl(g, .35, .35, .8, '#b9bcbd', -1.6, 4.8, z, 14); }
   { const g = at(-6.5, 61.5, .2, 'IMG_3055', 'The switch controls'), b = M('#141517', { roughness: .2 }); box(g, 2.6, 1.2, 5, b, 0, .6, 0); const h = cyl(g, 1, 1, 2.6, b, 0, 1, 0, 24); h.rotation.z = Math.PI / 2; for (const x of [-.6, .6]) { g.userData[x < 0 ? 'red' : 'grn'] = 0; ball(g, .42, glowMat('#c8202a', 1.4, .5), x, 1.25, -1.7); ball(g, .42, glowMat('#1f8a70', 1.4, .5), x, 1.25, 1.7); } }
+}
+
+// Art's own invention: wind the crank one way and it unloads a log and drops it. Local +z faces the track.
+// The frame, shaft, strings and tray follow the photo; the motion is worked out from it, so correct it if Art says otherwise.
+function logLoader(g) {
+  const c = M('#8b9bbd', { roughness: .85 }), dowel = M('#d9963a', { roughness: .3 }), str = M('#e3c98a'), pine = M('#ecc88f');
+  const side = new THREE.Shape([[-2.5, 0], [2.5, 0], [2.5, 2.3], [-1.3, 4.3], [-2.5, 4.3]].map(p => new THREE.Vector2(-p[0], p[1])));
+  for (const x of [-3, 2.4]) mesh(new THREE.ExtrudeGeometry(side, { depth: .6, bevelEnabled: false }), c, x, 0, 0, g).rotation.y = Math.PI / 2;
+  box(g, 4.8, .9, .6, c, 0, .45, 2.2); box(g, 4.8, .7, .5, c, 0, .35, -2.25); box(g, 5.2, .35, .45, c, 0, 2.15, 2.5); box(g, 5.6, .5, .5, dowel, 0, 4.5, -1.9);
+  for (const s of [-1, 1]) { box(g, .3, .25, 4, pine, s * 2.25, 1.25, 0); box(g, .95, 1, 1.1, c, s * 2.6, 2.95, 2.75); }
+  decal(g, 6, 2.3, (k, w, h) => {      // the hand-inked girders
+    const u = w / 6; k.strokeStyle = '#14151a'; k.lineWidth = u * .12; k.lineJoin = 'round'; const line = p => { k.beginPath(); p.forEach(([x, y], n) => k[n ? 'lineTo' : 'moveTo'](x * u, h - y * u)); k.stroke(); };
+    line([[.06, .06], [5.94, .06], [5.94, 2.24], [5.4, 2.24], [5.4, .88], [.6, .88], [.6, 2.24], [.06, 2.24], [.06, .06]]); line([...Array(13)].map((_, n) => [.06 + n * .49, n % 2 ? .85 : .1])); for (const x of [.06, 5.4]) line([[x, .9], [x + .54, 1.35], [x, 1.8], [x + .54, 2.24]]);
+  }, 0, 1.15, 2.52, 0, 90);
+  const shaft = new THREE.Group(); shaft.position.set(0, 3, 2.95); g.add(shaft); cyl(shaft, .24, .24, 6.6, dowel, 0, 0, 0, 20).rotation.z = Math.PI / 2; box(shaft, .5, .75, .75, pine, -3.4, 0, 0);
+  const disc = cyl(shaft, .55, .55, .16, pine, 3.3, .3, 0, 24); disc.rotation.z = Math.PI / 2; cyl(shaft, .13, .13, 1.2, M('#6f86bd'), 3.95, .62, 0, 12).rotation.z = Math.PI / 2;
+  for (const x of [-1.95, -.35, .1, 1.6]) { const r = mesh(new THREE.TorusGeometry(.26, .035, 6, 20), str, x, 0, 0, shaft); r.rotation.y = Math.PI / 2 + (Math.abs(x) < .5 ? x + .3 : 0); }
+  const tray = new THREE.Group(); tray.position.set(0, 1.42, -1.5); g.add(tray); const ts = new THREE.Shape([[-1.95, 3], [1.95, 3], [1.95, 1.7], [.35, 0], [-.35, 0], [-1.95, 1.7]].map(p => new THREE.Vector2(...p)));
+  mesh(new THREE.ExtrudeGeometry(ts, { depth: .06, bevelEnabled: false }), M('#5b6155', { metalness: .6, roughness: .4 }), 0, 0, 0, tray).rotation.x = Math.PI / 2;
+  const strings = [-1, 1].map(s => ({ s, o: cyl(g, .035, .035, 1, str, 0, 0, 0, 6) })), log = new THREE.Group(); g.add(log); cyl(log, .36, .36, 3, [M('#6d4630', { roughness: 1 }), M('#c79a66'), M('#c79a66')], 0, 0, 0, 14).rotation.z = Math.PI / 2;
+  const ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, A = new THREE.Vector3(), B = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  g.userData.tick = t => {
+    const p = t % 10, a = .56 * (ease(1, 4.4, p) - ease(5.6, 8, p)); shaft.rotation.x = -t * 1.7; tray.rotation.x = -a;     // the shaft only ever turns one way
+    const roll = Math.max(0, Math.min(1, (p - 3.3) / .9)) ** 2, s = 2.4 * (1 - roll), fall = Math.min(1, Math.max(0, (p - 4.2) / .4)), z0 = -1.5 + s * Math.cos(a) - .4 * Math.sin(a), y0 = 1.42 + s * Math.sin(a) + .4 * Math.cos(a);
+    log.position.set(0, fall ? y0 + (.36 - y0) * fall * fall : y0, z0 + (-3.3 - z0) * fall); log.rotation.x = -(2.4 * roll + 1.8 * fall) / .36; log.scale.setScalar(p > 9 ? ease(9, 9.7, p) : 1 - ease(8.2, 8.8, p) || .001);
+    if (p > 8.8) { log.position.set(0, 1.42 + .4, .9); }
+    for (const { s: k, o } of strings) { A.set(k * 1.75, 3.2, 2.85); B.set(k * 1.7, 1.42 + 2.85 * Math.sin(a), -1.5 + 2.85 * Math.cos(a)); o.position.copy(A).add(B).multiplyScalar(.5); o.scale.y = A.distanceTo(B); o.quaternion.setFromUnitVectors(Y, B.sub(A).normalize()); }
+  }; g.userData.tick(0);
 }

@@ -9,6 +9,7 @@ window.ART = {
   // Add, change or delete any line. Delete everything between talk: [ and ], to make them all hush.
   talk: [
     { who: "priest",      lines: ["Howdy Art, I expect to see you Sunday!", "Art! Sunday. Nine o’clock. The train can wait!", "Bless this train, and whoever wired it."] },
+    { who: "loader",      lines: ["Art invented me! Wind one way, and I unload AND drop a log.", "I’m the most under-appreciated machine in town.", "No reverse needed. Genius, Art!"] },
     { who: "farmer",      lines: ["Art! You’re spooking the cows again!", "Need a tow, Art?"] },
     { who: "cows",        lines: ["Moooove it, Art!", "Moo. (That means faster.)"] },
     { who: "dog",         lines: ["Woof! One of these days I’m gonna catch it!", "Woof! If it weren’t for this chain, Art…"] },
@@ -66,7 +67,8 @@ window.ART = {
     { chapter: "Around town", file: "IMG_3081", caption: "The blue house, a wreath in every upstairs window." },
     { chapter: "Around town", file: "IMG_3077", caption: "The white house, under the golden tree." },
     { chapter: "Around town", file: "IMG_3083", caption: "Red door, felt roof, flag out front." },
-    { chapter: "Around town", file: "IMG_3082", caption: "Heavy equipment, made of scrap wood and a pencil." },
+    { chapter: "Art’s invention", file: "IMG_3082", caption: "Art’s own under-appreciated invention: the log loader. Just keep winding the crank in one direction, and it unloads a log and drops it. Genius!" },
+    { chapter: "Art’s invention", file: "IMG_3082-closeup", caption: "The log loader up close: one crank, one wooden shaft, two strings and a metal tray." },
     { chapter: "Around town", file: "IMG_3086", caption: "The Wool Shop." },
     { chapter: "Around town", file: "IMG_3051", caption: "The Victorian on the corner." },
 

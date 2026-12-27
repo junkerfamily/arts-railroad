@@ -9,7 +9,7 @@ const WHO = {
   fairies: { spot: 'The fairy garden', near: [95, 88], r: 26, up: 6 }, carolers: { spot: 'The carolers', r: 24, up: 9, hop: .4 }, watchman: { spot: 'The grade crossing and watchman’s shanty', r: 9, up: 4.5 }, bridge: { spot: 'The building-brick bridge', r: 7, up: 11 },
   wool: { spot: 'The Wool Shop', r: 12, up: 10.5 }, skiers: { spot: 'The cotton ski hill', r: 18, up: 5 }, toystore: { spot: 'The Toy Store', r: 22, up: 11 }, emporium: { spot: 'Cobblestone Toy Emporium', r: 15, up: 9.5 },
   mushroom: { spot: 'The red mushroom', r: 9, up: 7.6, hop: .6 }, picnic: { spot: 'The picnic, table set with watermelon', r: 9, up: 4.5 },
-  bluehouse: { spot: 'The blue house, wreaths in every window', near: [85, 88], r: 30, up: 9.5, night: true }, transformer: { spot: 'The American Flyer transformer', up: 6, fast: true, wait: 30 },
+  bluehouse: { spot: 'The blue house, wreaths in every window', near: [85, 88], r: 30, up: 9.5, night: true }, loader: { spot: 'Art’s log loader', near: [97, 80], r: 30, up: 5.6, wait: 75 }, transformer: { spot: 'The American Flyer transformer', up: 6, fast: true, wait: 30 },
 };
 const HOLD = 6.5, GAP = 3.5; let people = [], active = [], quiet = 2, flatOut = 0, layer, priest;
 export function setupTalk(spots) {

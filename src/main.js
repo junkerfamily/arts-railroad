@@ -145,8 +145,16 @@ const SHOTS = [
   () => follow.side(flyer, 3, 13, 5),
 ];
 const PRIEST = t => [V(110.8 + t * .05, 8, 42 - t * .25), V(115.6, 1.2, 21), 44]; let cameo = 0;   // the camera cuts to St. Mary’s when he steps out
+// Art’s log loader, slowed down, with its steps spelled out. Times are seconds into its ten-second cycle.
+const loader = () => spots.find(g => g.userData.tick); let loadT = 0;
+const STEPS = [[1, 'The log waits on the metal tray.'], [3.3, 'Turning the crank winds up the strings, and they lift the tray.'], [4.9, 'The log rolls off the back and drops.'], [9, 'Still winding the same way, the tray comes back down.'], [10, 'The log waits on the metal tray.']];
+function runLoader(dt) {
+  const demo = view === 'loader'; if (still && !demo) return; const p = loadT % 10; loadT += dt * (!demo ? 1 : p > 3.2 && p < 4.9 ? .3 : p > 8.2 ? 1 : .6); loader().userData.tick(loadT); if (!demo) return;
+  const i = STEPS.findIndex(s => loadT % 10 < s[0]), n = i % 4 + 1; if ($('demo').dataset.n != n) { $('demo').dataset.n = n; $('demo-step').textContent = `Step ${n} of 4`; $('demo-text').textContent = STEPS[i][1]; }
+}
 function setView(v) {
-  view = v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v)); lastCut = ''; shot = shotT = cameo = 0; orbit.enabled = v === 'table' || v === 'above';
+  view = v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v)); lastCut = ''; shot = shotT = cameo = 0; orbit.enabled = v === 'table' || v === 'above' || v === 'loader'; orbit.minDistance = v === 'loader' ? 7 : 14;
+  document.body.classList.toggle('demo', v === 'loader'); loader().userData.arrow.visible = v === 'loader'; if (v === 'loader') { loadT = 0; cam.fov = 42; cam.updateProjectionMatrix(); const tall = innerWidth < innerHeight, k = tall ? 1.75 : 1.3, y = tall ? 1.2 : -.3; orbit.target.copy(V(104, y, 45)); cam.position.copy(V(104 + 10 * k, y + 10.5 * k, 45 - 6.5 * k)); orbit.update(); return; }
   if (orbit.enabled) { cam.fov = 42; cam.updateProjectionMatrix(); const tall = innerWidth < innerHeight ? 1.75 : 1; if (v === 'table') cam.position.copy(V(57 - 34, 0, 49.5)).add(new THREE.Vector3(0, 64 * tall, 98 * tall)); else cam.position.set(0, 168 * tall, 18); orbit.target.set(0, 0, v === 'table' ? 11 : 17); orbit.update(); }
 }
 // true when a building stands between the camera and the car it is following
@@ -209,8 +217,8 @@ function frame() {
   }
   if (running) S.setHum((lionel.set + flyer.set) / 2);
   for (const p of puffs) if (p.life > 0) { p.life -= dt * .55; const k = 1 - p.life; p.s.position.y += dt * 3.4 * p.v; p.s.position.x += p.dx * dt; p.s.scale.setScalar(1 + k * 4.5); p.s.material.opacity = Math.max(0, p.life) * .42; }
-  spots.forEach(g => { if (g.userData.tick && !still) g.userData.tick(t); if (g.userData.boat && !still) g.userData.boat.rotation.z = Math.sin(t * 1.3) * .05; });
-  camera(dt); cam.updateMatrixWorld(); if (running) talk(dt, t, [lionel.cars[0], flyer.cars[0]].filter((e, i) => Math.abs([lionel, flyer][i].v) > .5), cam, night, Math.max(lionel.set, flyer.set) > .94, view === 'watch', () => { cameo = 7; });
+  spots.forEach(g => { if (g.userData.boat && !still) g.userData.boat.rotation.z = Math.sin(t * 1.3) * .05; });
+  runLoader(dt); camera(dt); cam.updateMatrixWorld(); if (running) talk(dt, t, [lionel.cars[0], flyer.cars[0]].filter((e, i) => Math.abs([lionel, flyer][i].v) > .5), cam, night, Math.max(lionel.set, flyer.set) > .94, view === 'watch', () => { cameo = 7; });
   renderer.render(scene, cam);
 }
 async function start() {

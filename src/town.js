@@ -169,6 +169,9 @@ function logLoader(g) {
   mesh(new THREE.ExtrudeGeometry(ts, { depth: .06, bevelEnabled: false }), M('#5b6155', { metalness: .6, roughness: .4 }), 0, 0, 0, tray).rotation.x = Math.PI / 2;
   const strings = [-1, 1].map(s => ({ s, o: cyl(g, .035, .035, 1, str, 0, 0, 0, 6) })), log = new THREE.Group(); g.add(log); cyl(log, .36, .36, 3, [M('#6d4630', { roughness: 1 }), M('#c79a66'), M('#c79a66')], 0, 0, 0, 14).rotation.z = Math.PI / 2;
   const ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, A = new THREE.Vector3(), B = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  // shown only in the demo: which way the crank turns
+  const arrow = g.userData.arrow = new THREE.Group(), red = M('#e5392d', { roughness: .4 }); arrow.position.x = 4.75; arrow.visible = false; shaft.add(arrow);
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...Array(12)].map((_, n) => new THREE.Vector3(0, Math.cos(n * .22) * 1.25, Math.sin(n * .22) * 1.25))), 24, .09, 8), red, 0, 0, 0, arrow); cone(arrow, .26, .6, red, 0, 1.25, -.2).rotation.x = -Math.PI / 2;
   g.userData.tick = t => {
     const p = t % 10, a = .56 * (ease(1, 4.4, p) - ease(5.6, 8, p)); shaft.rotation.x = -t * 1.7; tray.rotation.x = -a;     // the shaft only ever turns one way
     const roll = Math.max(0, Math.min(1, (p - 3.3) / .9)) ** 2, s = 2.4 * (1 - roll), fall = Math.min(1, Math.max(0, (p - 4.2) / .4)), z0 = -1.5 + s * Math.cos(a) - .4 * Math.sin(a), y0 = 1.42 + s * Math.sin(a) + .4 * Math.cos(a);

@@ -43,6 +43,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:46px;border-radius:9px;bor
 #power i{position:relative;width:58px;height:32px;border-radius:16px;background:#1f7a49;box-shadow:inset 0 2px 5px rgba(0,0,0,.6);transition:background .15s}#power i::after{content:"";position:absolute;top:3px;left:29px;width:26px;height:26px;border-radius:50%;background:var(--cream);box-shadow:0 2px 4px rgba(0,0,0,.6);transition:left .15s}
 #power[aria-checked=false] i{background:#8d1c15}#power[aria-checked=false] i::after{left:3px}#power[aria-checked=false] b{color:#ff8d80}.unit.powered[inert]{opacity:.4}
 @media(max-width:1000px){.demo #demo{top:calc(max(14px,env(safe-area-inset-top)) + 64px)}}
+#home{position:fixed;z-index:4;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));display:none;min-height:54px;padding:0 14px;border-radius:14px;background:linear-gradient(#2a2c2f,var(--bake) 60%);box-shadow:0 8px 24px rgba(0,0,0,.45)}.running #home{display:block}.inshow #home,body:not(.running) #balloons{display:none}
 /* speech balloons */
 #balloons{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}.inshow #balloons{display:none}
 .balloon{position:absolute;left:0;top:0;width:max-content;max-width:min(340px,80vw)}
@@ -109,6 +110,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:46px;border-radius:9px;bor
     </div>
   </div>
 </section>
+<button id="home">Start screen</button>
 <button id="power" role="switch" aria-checked="true" aria-label="Master power"><span>Master</span><i></i><b id="power-word">ON</b></button>
 <button id="unhide">Show controls</button>
 <div id="demo" role="status"><b id="demo-step"></b><span id="demo-text"></span></div>
@@ -123,6 +125,6 @@ input[type=range]::-moz-range-thumb{width:26px;height:46px;border-radius:9px;bor
   </div>
 </section>
 <script src="photos.js?v=b3bcdf43"></script>
-<script src="assets/railroad.js?v=e2a24e9d"></script>
+<script src="assets/railroad.js?v=a9cd8a9d"></script>
 </body>
 </html>

@@ -183,8 +183,10 @@ function closeSlides() { showing = false; clearTimeout(timer); $('show').hidden 
 const press = (id, v) => $(id).setAttribute('aria-pressed', v);
 function ui() {
   $('dedication').textContent = window.ART.dedication; $('title').textContent = document.title = window.ART.title;
-  const enter = () => { S.startSound(); $('intro').classList.add('gone'); setTimeout(() => $('intro').hidden = true, 900); document.body.classList.add('running'); };
-  $('run').onclick = () => { enter(); setView('watch'); }; $('drive').onclick = () => { enter(); setView('table'); }; $('intro-show').onclick = () => { enter(); setView('table'); openSlides(0, true); };
+  let gone; const enter = () => { S.startSound(); $('intro').classList.add('gone'); gone = setTimeout(() => $('intro').hidden = true, 900); document.body.classList.add('running'); };
+  // back to the opening screen: quiet, with the trains still going round behind the title
+  $('home').onclick = () => { clearTimeout(gone); S.setHum(0); document.body.classList.remove('running', 'clean'); setView('watch'); $('intro').hidden = false; void $('intro').offsetWidth; $('intro').classList.remove('gone'); $('run').focus({ preventScroll: true }); };
+  $('run').onclick = () => { enter(); setView('watch'); if (!power) $('power').click(); }; $('drive').onclick = () => { enter(); setView('table'); }; $('intro-show').onclick = () => { enter(); setView('table'); openSlides(0, true); };
   for (const [id, t] of [['lionel', lionel], ['flyer', flyer]]) {
     const r = $(id + '-speed'), f = () => { t.set = r.value / 100; r.style.setProperty('--v', r.value + '%'); r.setAttribute('aria-valuetext', r.value == 0 ? 'Stopped' : r.value + ' percent'); }; r.oninput = f; f();
     $(id + '-dir').onclick = e => { S.click(); t.dir *= -1; e.currentTarget.textContent = t.dir > 0 ? 'Forward' : 'Reverse'; };

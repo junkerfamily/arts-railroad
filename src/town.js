@@ -151,7 +151,7 @@ export function buildTown(root) {
 }
 
 // Art's own invention: wind the crank one way and it unloads a log and drops it. Local +z faces the track.
-// The frame, shaft, strings and tray follow the photo; the motion is worked out from it, so correct it if Art says otherwise.
+// The frame, shaft, strings and tray follow the photo; Dan confirmed all four steps of the motion (Dec 2026).
 function logLoader(g) {
   const c = M('#8b9bbd', { roughness: .85 }), dowel = M('#d9963a', { roughness: .3 }), str = M('#e3c98a'), pine = M('#ecc88f');
   const side = new THREE.Shape([[-2.5, 0], [2.5, 0], [2.5, 2.3], [-1.3, 4.3], [-2.5, 4.3]].map(p => new THREE.Vector2(-p[0], p[1])));
